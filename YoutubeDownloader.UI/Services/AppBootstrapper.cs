@@ -8,15 +8,17 @@ public sealed class AppBootstrapper
 {
     public IDependencyService DependencyService { get; }
     public IDownloadClient DownloadClient { get; }
+    public IWindowService WindowService { get; }
 
     public AppBootstrapper()
     {
         DependencyService = CoreServiceFactory.CreateDependencyService();
         DownloadClient = CoreServiceFactory.CreateDownloadClient();
+        WindowService = new WindowService();
     }
 
     public MainWindowViewModel CreateMainWindowViewModel()
     {
-        return new MainWindowViewModel(DependencyService, DownloadClient);
+        return new MainWindowViewModel(DependencyService, DownloadClient, WindowService);
     }
 }

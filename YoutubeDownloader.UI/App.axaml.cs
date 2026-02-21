@@ -33,37 +33,11 @@ public partial class App : Application
 
     private void OnPreferencesClicked(object? sender, EventArgs e)
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop &&
-            desktop.MainWindow is MainWindow mainWindow)
-        {
-            OpenSettingsWindow(mainWindow);
-        }
-    }
-
-    private static void OpenSettingsWindow(Window owner)
-    {
-        if (owner.DataContext is MainWindowViewModel viewModel)
-        {
-            var settingsWindow = new SettingsWindow
-            {
-                DataContext = viewModel
-            };
-            settingsWindow.ShowDialog(owner);
-        }
+        _bootstrapper.WindowService.ShowSettingsWindow();
     }
 
     private void OnAboutClicked(object? sender, EventArgs e)
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop &&
-            desktop.MainWindow is MainWindow mainWindow)
-        {
-            OpenAboutWindow(mainWindow);
-        }
-    }
-
-    private static void OpenAboutWindow(Window owner)
-    {
-        var aboutWindow = new AboutWindow();
-        aboutWindow.ShowDialog(owner);
+        _bootstrapper.WindowService.ShowAboutWindow();
     }
 }

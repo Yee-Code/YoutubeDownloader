@@ -1,4 +1,5 @@
 using System;
+using YoutubeDownloader.UI.Services;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -16,6 +17,7 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     private readonly IDependencyService _dependencyService;
     private readonly IDownloadClient _downloadClient;
+    private readonly IWindowService _windowService;
 
     [ObservableProperty]
     private string _videoUrl = string.Empty;
@@ -65,15 +67,16 @@ public partial class MainWindowViewModel : ViewModelBase
     {
     }
 
-    private MainWindowViewModel((IDependencyService DependencyService, IDownloadClient DownloadClient) services)
-        : this(services.DependencyService, services.DownloadClient)
+    private MainWindowViewModel((IDependencyService DependencyService, IDownloadClient DownloadClient, IWindowService WindowService) services)
+        : this(services.DependencyService, services.DownloadClient, services.WindowService)
     {
     }
 
-    public MainWindowViewModel(IDependencyService dependencyService, IDownloadClient downloadClient)
+    public MainWindowViewModel(IDependencyService dependencyService, IDownloadClient downloadClient, IWindowService windowService)
     {
         _dependencyService = dependencyService;
         _downloadClient = downloadClient;
+        _windowService = windowService;
 
         LoadSettings();
         _ = CheckDependenciesAsync();
@@ -362,25 +365,15 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void OpenSettings(Control? control)
+    private void OpenSettings()
     {
-        if (control == null)
-        {
-            return;
-        }
+        _windowService.ShowSettingsWindow();
+    }
 
-        var topLevel = TopLevel.GetTopLevel(control) as Window;
-        if (topLevel == null)
-        {
-            return;
-        }
-
-        var settingsWindow = new Views.SettingsWindow
-        {
-            DataContext = this
-        };
-
-        settingsWindow.ShowDialog(topLevel);
+    [RelayCommand]
+    private void OpenAbout()
+    {
+        _windowService.ShowAboutWindow();
     }
 
     [RelayCommand]
@@ -415,9 +408,9 @@ public partial class MainWindowViewModel : ViewModelBase
         window?.Close();
     }
 
-    private static (IDependencyService DependencyService, IDownloadClient DownloadClient) CreateDefaultServices()
+    private static (IDependencyService DependencyService, IDownloadClient DownloadClient, IWindowService WindowService) CreateDefaultServices()
     {
         var bootstrapper = new Services.AppBootstrapper();
-        return (bootstrapper.DependencyService, bootstrapper.DownloadClient);
+        return (bootstrapper.DependencyService, bootstrapper.DownloadClient, bootstrapper.WindowService);
     }
 }
