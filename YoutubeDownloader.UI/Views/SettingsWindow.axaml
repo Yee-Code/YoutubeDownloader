@@ -51,14 +51,36 @@
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="15">
                     <!-- Dependency Logs -->
-                    <CheckBox Content="Enable Dependency Logs" 
-                              IsChecked="{Binding EnableDependencyLog}"
-                              Foreground="White"/>
-                    <TextBlock Text="Detailed logs from ffmpeg/yt-dlp checks will be shown in the main log window if enabled."
-                               TextWrapping="Wrap"
-                               FontSize="12"
-                               Foreground="#AAAAAA"
-                               Margin="0,0,0,10"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+                        <CheckBox Content="Enable Dependency Logs" 
+                                  IsChecked="{Binding EnableDependencyLog}"
+                                  Foreground="White"/>
+                        <Border ToolTip.Tip="Detailed logs from ffmpeg/yt-dlp checks will be shown in the main log window if enabled."
+                                Background="Transparent" Cursor="Help"
+                                VerticalAlignment="Center"
+                                Width="18" Height="18" CornerRadius="9"
+                                BorderBrush="#888888" BorderThickness="1.5">
+                            <TextBlock Text="?" FontSize="11" FontWeight="Bold"
+                                       Foreground="#AAAAAA"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Force Overwrites -->
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+                        <CheckBox Content="Force Overwrites" 
+                                  IsChecked="{Binding ForceOverwrites}"
+                                  Foreground="White"/>
+                        <Border ToolTip.Tip="Overwrite existing files when downloading."
+                                Background="Transparent" Cursor="Help"
+                                VerticalAlignment="Center"
+                                Width="18" Height="18" CornerRadius="9"
+                                BorderBrush="#888888" BorderThickness="1.5">
+                            <TextBlock Text="?" FontSize="11" FontWeight="Bold"
+                                       Foreground="#AAAAAA"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
 
                     <!-- Default Download Path -->
                     <StackPanel Spacing="5">

@@ -16,6 +16,8 @@ namespace YoutubeDownloader.UI.Services
         public int WindowX { get; set; } = -1;
         public int WindowY { get; set; } = -1;
         public bool EnableDependencyLog { get; set; } = true;
+        public bool AudioOnly { get; set; }
+        public bool ForceOverwrites { get; set; } = true;
     }
 
     public static class SettingsManager
@@ -80,7 +82,9 @@ namespace YoutubeDownloader.UI.Services
                     WindowHeight = settings.WindowHeight,
                     WindowX = settings.WindowX,
                     WindowY = settings.WindowY,
-                    EnableDependencyLog = settings.EnableDependencyLog
+                    EnableDependencyLog = settings.EnableDependencyLog,
+                    AudioOnly = settings.AudioOnly,
+                    ForceOverwrites = settings.ForceOverwrites
                 };
 
                 string json = JsonSerializer.Serialize(sanitizedSettings, _jsonOptions);

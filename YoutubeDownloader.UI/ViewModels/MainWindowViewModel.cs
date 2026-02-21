@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using YoutubeDownloader.UI.Services;
 using System.Linq;
 using System.Threading.Tasks;
@@ -62,6 +63,12 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _enableDependencyLog = true;
 
+    [ObservableProperty]
+    private bool _audioOnly;
+
+    [ObservableProperty]
+    private bool _forceOverwrites = true;
+
     public MainWindowViewModel()
         : this(CreateDefaultServices())
     {
@@ -92,6 +99,8 @@ public partial class MainWindowViewModel : ViewModelBase
         WindowX = settings.WindowX;
         WindowY = settings.WindowY;
         EnableDependencyLog = settings.EnableDependencyLog;
+        AudioOnly = settings.AudioOnly;
+        ForceOverwrites = settings.ForceOverwrites;
     }
 
     public void SaveSettings()
@@ -104,7 +113,9 @@ public partial class MainWindowViewModel : ViewModelBase
             WindowHeight = WindowHeight,
             WindowX = WindowX,
             WindowY = WindowY,
-            EnableDependencyLog = EnableDependencyLog
+            EnableDependencyLog = EnableDependencyLog,
+            AudioOnly = AudioOnly,
+            ForceOverwrites = ForceOverwrites
         };
 
         Services.SettingsManager.Save(settings);
@@ -231,6 +242,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private async Task StartDownloadAsync()
     {
         _cancellationTokenSource = new System.Threading.CancellationTokenSource();
+        var stopwatch = Stopwatch.StartNew();
 
         AppendLog($"Starting download: {GetSafeUrlForLog(VideoUrl)}");
         AppendLog($"Output Path: {DownloadPath}");
@@ -240,8 +252,19 @@ public partial class MainWindowViewModel : ViewModelBase
         try
         {
             var result = await _downloadClient.DownloadAsync(
-                new DownloadRequest(VideoUrl, DownloadPath),
-                onOutput: AppendLog,
+                new DownloadRequest(VideoUrl, DownloadPath, AudioOnly, ForceOverwrites),
+                onOutput: line =>
+                {
+                    if (AudioOnly && line.Contains("[ExtractAudio]", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AppendLog("Converting to MP3...");
+                        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                        {
+                            EstimatedTimeRemaining = "Converting to MP3...";
+                        });
+                    }
+                    AppendLog(line);
+                },
                 onError: line => AppendLog($"[Error/Info] {line}"),
                 onProgress: progress =>
                 {
@@ -264,10 +287,13 @@ public partial class MainWindowViewModel : ViewModelBase
 
             if (result.IsSuccess)
             {
-                StatusMessage = "Download completed successfully!";
-                AppendLog("Download completed successfully!");
+                stopwatch.Stop();
+                var elapsed = stopwatch.Elapsed;
+                var elapsedText = $"{(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}.{elapsed.Milliseconds:D3}";
+                StatusMessage = $"Download completed successfully! Total time: {elapsedText}";
+                AppendLog($"Download completed successfully! Total time: {elapsedText}");
                 ProgressValue = 100;
-                EstimatedTimeRemaining = "Estimated remaining: 00:00:00";
+                EstimatedTimeRemaining = $"Total time: {elapsedText}";
             }
             else
             {

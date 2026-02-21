@@ -101,6 +101,12 @@
                             VerticalContentAlignment="Center"/>
                 </Grid>
 
+                <CheckBox Content="Audio Only (MP3)"
+                          IsChecked="{Binding AudioOnly}"
+                          IsEnabled="{Binding !IsDownloading}"
+                          Foreground="White"
+                          Margin="0,5"/>
+
                 <Panel>
                     <Button Content="Download" 
                             Command="{Binding DownloadCommand}"

@@ -18,6 +18,7 @@ public sealed class SystemProcessRunner : IProcessRunner
             Arguments = request.Arguments,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            RedirectStandardInput = true,
             UseShellExecute = false,
             CreateNoWindow = true
         };

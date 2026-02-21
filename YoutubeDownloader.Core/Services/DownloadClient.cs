@@ -19,7 +19,7 @@ public sealed class DownloadClient(
     {
         var ffmpegPath = executableLocator.Locate("ffmpeg", onDebug);
         var ytDlpPath = executableLocator.Locate("yt-dlp", onDebug);
-        var arguments = BuildArguments(request.VideoUrl, request.OutputDirectory, ffmpegPath);
+        var arguments = BuildArguments(request.VideoUrl, request.OutputDirectory, ffmpegPath, request.AudioOnly, request.ForceOverwrites);
 
         var environment = BuildEnvironment(ffmpegPath);
         var result = await processRunner.RunAsync(
@@ -50,10 +50,14 @@ public sealed class DownloadClient(
         return new DownloadResult(result.ExitCode);
     }
 
-    private static string BuildArguments(string videoUrl, string? outputDirectory, string ffmpegPath)
+    private static string BuildArguments(string videoUrl, string? outputDirectory, string ffmpegPath, bool audioOnly, bool forceOverwrites)
     {
         var outputTemplate = "%(title)s.%(ext)s";
-        var baseArguments = $"-f \"bestvideo+bestaudio/best\" --merge-output-format mp4 --ffmpeg-location \"{ffmpegPath}\" -o \"{outputTemplate}\" --newline \"{videoUrl}\"";
+        var formatArgs = audioOnly
+            ? $"-x --audio-format mp3 --ffmpeg-location \"{ffmpegPath}\""
+            : $"-f \"bestvideo+bestaudio/best\" --merge-output-format mp4 --ffmpeg-location \"{ffmpegPath}\"";
+        var overwriteFlag = forceOverwrites ? " --force-overwrites" : "";
+        var baseArguments = $"{formatArgs}{overwriteFlag} -o \"{outputTemplate}\" --newline \"{videoUrl}\"";
 
         if (string.IsNullOrWhiteSpace(outputDirectory))
         {
