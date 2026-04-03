@@ -18,6 +18,7 @@ namespace YoutubeDownloader.UI.Services
         public bool EnableDependencyLog { get; set; } = true;
         public bool AudioOnly { get; set; }
         public bool ForceOverwrites { get; set; } = true;
+        public bool HighCompatibilityMode { get; set; } = true;
     }
 
     public static class SettingsManager
@@ -84,7 +85,8 @@ namespace YoutubeDownloader.UI.Services
                     WindowY = settings.WindowY,
                     EnableDependencyLog = settings.EnableDependencyLog,
                     AudioOnly = settings.AudioOnly,
-                    ForceOverwrites = settings.ForceOverwrites
+                    ForceOverwrites = settings.ForceOverwrites,
+                    HighCompatibilityMode = settings.HighCompatibilityMode
                 };
 
                 string json = JsonSerializer.Serialize(sanitizedSettings, _jsonOptions);

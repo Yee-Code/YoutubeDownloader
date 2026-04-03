@@ -19,7 +19,7 @@ public sealed class DownloadClient(
     {
         var ffmpegPath = executableLocator.Locate("ffmpeg", onDebug);
         var ytDlpPath = executableLocator.Locate("yt-dlp", onDebug);
-        var arguments = BuildArguments(request.VideoUrl, request.OutputDirectory, ffmpegPath, request.AudioOnly, request.ForceOverwrites);
+        var arguments = BuildArguments(request.VideoUrl, request.OutputDirectory, ffmpegPath, request.AudioOnly, request.ForceOverwrites, request.HighCompatibilityMode);
 
         var environment = BuildEnvironment(ffmpegPath);
         var result = await processRunner.RunAsync(
@@ -50,12 +50,16 @@ public sealed class DownloadClient(
         return new DownloadResult(result.ExitCode);
     }
 
-    private static string BuildArguments(string videoUrl, string? outputDirectory, string ffmpegPath, bool audioOnly, bool forceOverwrites)
+    private static string BuildArguments(string videoUrl, string? outputDirectory, string ffmpegPath, bool audioOnly, bool forceOverwrites, bool highCompatibilityMode)
     {
         var outputTemplate = "%(title)s.%(ext)s";
+        var videoFormat = highCompatibilityMode 
+            ? "bestvideo[vcodec^=avc]+bestaudio[ext=m4a]/best[ext=mp4]/best" 
+            : "bestvideo+bestaudio/best";
+
         var formatArgs = audioOnly
             ? $"-x --audio-format mp3 --ffmpeg-location \"{ffmpegPath}\""
-            : $"-f \"bestvideo+bestaudio/best\" --merge-output-format mp4 --ffmpeg-location \"{ffmpegPath}\"";
+            : $"-f \"{videoFormat}\" --merge-output-format mp4 --ffmpeg-location \"{ffmpegPath}\"";
         var overwriteFlag = forceOverwrites ? " --force-overwrites" : "";
         var baseArguments = $"{formatArgs}{overwriteFlag} -o \"{outputTemplate}\" --newline \"{videoUrl}\"";
 

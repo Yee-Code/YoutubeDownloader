@@ -82,6 +82,22 @@
                         </Border>
                     </StackPanel>
 
+                    <!-- High Compatibility Mode -->
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,10">
+                        <CheckBox Content="Enable High Compatibility Mode (H.264)" 
+                                  IsChecked="{Binding HighCompatibilityMode}"
+                                  Foreground="White"/>
+                        <Border ToolTip.Tip="Enable to prioritize downloading video formats (H.264/m4a) that are highly compatible with most mobile phones (iPhone/Android). Disable to download the highest resolution format available (may contain VP9 which is unsupported on some phones)."
+                                Background="Transparent" Cursor="Help"
+                                VerticalAlignment="Center"
+                                Width="18" Height="18" CornerRadius="9"
+                                BorderBrush="#888888" BorderThickness="1.5">
+                            <TextBlock Text="?" FontSize="11" FontWeight="Bold"
+                                       Foreground="#AAAAAA"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+
                     <!-- Default Download Path -->
                     <StackPanel Spacing="5">
                         <TextBlock Text="Default Download Path:" FontWeight="SemiBold" Foreground="White"/>

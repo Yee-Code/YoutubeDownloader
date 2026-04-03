@@ -69,6 +69,9 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _forceOverwrites = true;
 
+    [ObservableProperty]
+    private bool _highCompatibilityMode = true;
+
     public MainWindowViewModel()
         : this(CreateDefaultServices())
     {
@@ -101,6 +104,7 @@ public partial class MainWindowViewModel : ViewModelBase
         EnableDependencyLog = settings.EnableDependencyLog;
         AudioOnly = settings.AudioOnly;
         ForceOverwrites = settings.ForceOverwrites;
+        HighCompatibilityMode = settings.HighCompatibilityMode;
     }
 
     public void SaveSettings()
@@ -115,7 +119,8 @@ public partial class MainWindowViewModel : ViewModelBase
             WindowY = WindowY,
             EnableDependencyLog = EnableDependencyLog,
             AudioOnly = AudioOnly,
-            ForceOverwrites = ForceOverwrites
+            ForceOverwrites = ForceOverwrites,
+            HighCompatibilityMode = HighCompatibilityMode
         };
 
         Services.SettingsManager.Save(settings);
@@ -252,7 +257,7 @@ public partial class MainWindowViewModel : ViewModelBase
         try
         {
             var result = await _downloadClient.DownloadAsync(
-                new DownloadRequest(VideoUrl, DownloadPath, AudioOnly, ForceOverwrites),
+                new DownloadRequest(VideoUrl, DownloadPath, AudioOnly, ForceOverwrites, HighCompatibilityMode),
                 onOutput: line =>
                 {
                     if (AudioOnly && line.Contains("[ExtractAudio]", StringComparison.OrdinalIgnoreCase))
